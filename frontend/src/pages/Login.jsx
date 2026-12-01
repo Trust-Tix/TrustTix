@@ -6,9 +6,9 @@ import { mostrarBotonGoogle } from '../auth/google'
 import { PORTAL } from '../portal'
 
 const LEMAS = {
-  app: ['TU ACCESO', 'AL MUNDO'],
-  organizer: ['PANEL DE', 'ORGANIZADORES'],
-  staff: ['PERSONAL', 'DE ACCESO'],
+  app: ['Tu lugar es tuyo.', 'Boletos que no se pueden duplicar, registrados a tu nombre en Stellar.'],
+  organizer: ['Vende sin sorpresas.', 'Crea tu evento y cobra en el momento de cada venta.'],
+  staff: ['Una entrada por boleto.', 'Escanea en la puerta; una copia ya no sirve.'],
 }
 
 export default function Login() {
@@ -31,16 +31,16 @@ export default function Login() {
 
   if (usuario) return <Navigate to={destino} replace />
 
-  const [fuerte, suave] = LEMAS[PORTAL]
+  const [lema, bajada] = LEMAS[PORTAL]
 
   return (
     <main className="login">
       <div className="login__marca">
-        <Logo size={150} />
-        <h1 className="login__lema">
-          <strong>{fuerte}</strong>
-          <span>{suave}</span>
-        </h1>
+        <Logo size={48} />
+        <div>
+          <h1 className="login__lema">{lema}</h1>
+          <p className="login__bajada">{bajada}</p>
+        </div>
       </div>
       <div className="login__acciones">
         <div ref={contenedor} className="login__google" />

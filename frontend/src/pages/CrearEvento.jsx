@@ -6,7 +6,8 @@ import Encabezado from '../components/Encabezado'
 import BotonBilletera from '../components/BotonBilletera'
 import useUbicacion from '../hooks/useUbicacion'
 import { aStroops, porcentaje } from '../utils/formato'
-import { buscarLugar, mapaEmbebido } from '../utils/mapas'
+import { buscarLugar } from '../utils/mapas'
+import MapaLugares from '../components/Mapa'
 import { ANCHO_MINIMO, prepararImagen } from '../utils/imagen'
 import { supabaseListo } from '../supabase'
 
@@ -180,7 +181,11 @@ export default function CrearEvento() {
               {ubicando ? 'Buscando en el mapa…' : punto ? 'Volver a buscar en el mapa' : 'Ver en el mapa'}
             </button>
             {punto && (
-              <iframe className="mapa mapa--marco" title="Ubicación del evento" src={mapaEmbebido(punto)} loading="lazy" />
+              <MapaLugares
+                key={`${punto.lat},${punto.lng}`}
+                lugares={[{ id: 'nuevo', nombre: datos.recinto || 'Tu evento', lat: punto.lat, lng: punto.lng, eventos: 1 }]}
+                chico
+              />
             )}
             {punto && <p className="nota">Si el punto no es el correcto, ajusta la dirección antes de crear el evento.</p>}
             {errorMapa && <p className="nota">{errorMapa}</p>}

@@ -50,33 +50,30 @@ export default function Inicio() {
       <Destacados eventos={eventos} />
 
       <section className="seccion">
-        <h2 className="subtitulo">{ubicacion ? 'Eventos cerca de ti' : 'Principales eventos'}</h2>
-        <div className="ubicacion">
-          <IconoUbicacion width={14} height={14} />
-          {estado === 'lista' ? (
-            <button type="button" className="ubicacion__boton" onClick={localizar} title="Actualizar mi ubicación">
-              {ubicacion.ciudad ?? 'Tu ubicación actual'}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="ubicacion__boton ubicacion__boton--accion"
-              onClick={localizar}
-              disabled={estado === 'buscando'}
-            >
-              {TEXTO_UBICACION[estado]}
-            </button>
-          )}
+        <div className="seccion__cabeza">
+          <h2 className="subtitulo">{ubicacion ? 'Eventos cerca de ti' : 'Principales eventos'}</h2>
+          <div className="ubicacion">
+            <IconoUbicacion width={14} height={14} />
+            {estado === 'lista' ? (
+              <button type="button" className="ubicacion__boton" onClick={localizar} title="Actualizar mi ubicación">
+                {ubicacion.ciudad ?? 'Tu ubicación actual'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="ubicacion__boton ubicacion__boton--accion"
+                onClick={localizar}
+                disabled={estado === 'buscando'}
+              >
+                {TEXTO_UBICACION[estado]}
+              </button>
+            )}
+          </div>
         </div>
 
         <label className="buscador">
           <span className="sr-only">Buscar eventos</span>
-          <input
-            type="search"
-            placeholder="Buscar eventos"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-          />
+          <input type="search" placeholder="Buscar eventos" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
           <IconoBuscar />
         </label>
 

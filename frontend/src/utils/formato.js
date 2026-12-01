@@ -23,7 +23,7 @@ export function fechaCorta(evento) {
     const fin = partes(evento.fechaFin)
     return `${ini.d} a ${fin.d} ${MESES[fin.m]}`
   }
-  return `${ini.d} ${MESES[ini.m]} · ${evento.hora} hrs`
+  return `${ini.d} ${MESES[ini.m]}, ${evento.hora} hrs`
 }
 
 export function fechaLarga(evento) {
@@ -32,7 +32,7 @@ export function fechaLarga(evento) {
     const fin = partes(evento.fechaFin)
     return `Del ${ini.d} al ${fin.d} de ${MESES_LARGOS[fin.m]} de ${fin.a}`
   }
-  return `${ini.d} de ${MESES_LARGOS[ini.m]} de ${ini.a} · ${evento.hora} hrs`
+  return `${ini.d} de ${MESES_LARGOS[ini.m]} de ${ini.a}, ${evento.hora} hrs`
 }
 
 export function fechaHora(valor) {

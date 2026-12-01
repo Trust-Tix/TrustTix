@@ -6,7 +6,12 @@ import { IconoBilletera } from './Iconos'
 import Modal from './Modal'
 import ElegirBilletera from './ElegirBilletera'
 
-const formatoSaldo = (texto) => `${Number(texto).toLocaleString('es-MX', { maximumFractionDigits: 2 })} XLM`
+// En la barra los saldos grandes van sin centavos para que quepan en el celular;
+// el saldo exacto está en la página Billetera.
+const formatoSaldo = (texto) => {
+  const n = Number(texto)
+  return `${n.toLocaleString('es-MX', { maximumFractionDigits: n >= 1000 ? 0 : 2 })} XLM`
+}
 
 // Botón de billetera. Conectada, muestra el saldo y lleva a la página
 // Billetera; sin conectar, abre el selector de billeteras.

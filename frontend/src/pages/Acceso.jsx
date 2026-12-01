@@ -54,7 +54,7 @@ export default function Acceso() {
               <li key={ev.id}>
                 <Link to={`/acceso/${ev.id}`} className="tarjeta lista__item lista__item--enlace">
                   <span className="lista__titulo">{ev.titulo}</span>
-                  <span className="nota">{ev.recinto} · {fechaCorta(ev)}</span>
+                  <span className="nota">{ev.recinto}, {fechaCorta(ev)}</span>
                 </Link>
               </li>
             ))}

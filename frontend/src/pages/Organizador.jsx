@@ -32,7 +32,7 @@ export default function Organizador() {
               {mios.map((ev) => (
                 <li key={ev.id} className="tarjeta lista__item">
                   <Link to={`/organizador/${ev.id}`} className="lista__titulo">{ev.titulo}</Link>
-                  <p className="nota">{ev.recinto} · {fechaCorta(ev)}</p>
+                  <p className="nota">{ev.recinto}, {fechaCorta(ev)}</p>
                   <Disponibilidad evento={ev} detallada />
                 </li>
               ))}

@@ -13,6 +13,7 @@
     "@creit.tech/stellar-wallets-kit": "^2.8.0",
     "@stellar/stellar-sdk": "^17.4.0",
     "@supabase/supabase-js": "^2.118.0",
+    "maplibre-gl": "^4.7.1",
     "qr-scanner": "^1.4.2",
     "qrcode.react": "^4.2.0",
     "react": "^19.1.0",
