@@ -30,8 +30,10 @@ function Plantilla() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+  // En el detalle de un evento la compra fija ocupa el lugar de la navegación del celular.
+  const conCompra = /^\/eventos\/[^/]+$/.test(pathname)
   return (
-    <div className={`plantilla ${PORTAL === 'app' ? 'plantilla--tienda' : ''}`}>
+    <div className={`plantilla ${conCompra ? 'plantilla--compra' : ''}`}>
       <Navegacion />
       <main className="contenido">
         {avisoBilletera && (

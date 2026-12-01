@@ -3,9 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import Encabezado from '../components/Encabezado'
 import TarjetaEvento from '../components/TarjetaEvento'
+import MapaLugares from '../components/Mapa'
 import useCoordenadas from '../hooks/useCoordenadas'
 import { claveLugar } from '../utils/lugares'
-import { comoLlegar, mapaEmbebido } from '../utils/mapas'
+import { comoLlegar } from '../utils/mapas'
 
 // Un recinto: dónde está y qué eventos tiene.
 export default function Lugar() {
@@ -14,6 +15,16 @@ export default function Lugar() {
   const delLugar = useMemo(() => eventos.filter((ev) => claveLugar(ev) === clave), [eventos, clave])
   const primero = useMemo(() => delLugar.slice(0, 1), [delLugar])
   const coordenadasDe = useCoordenadas(primero)
+
+  const lugar = delLugar[0]
+  const punto = lugar ? coordenadasDe(lugar) : null
+  const enMapa = useMemo(
+    () =>
+      punto && lugar
+        ? [{ id: clave, nombre: lugar.recinto, ciudad: lugar.ciudad, lat: punto.lat, lng: punto.lng, eventos: delLugar.filter((ev) => !ev.cancelado).length }]
+        : [],
+    [punto, lugar, clave, delLugar],
+  )
 
   if (!delLugar.length) {
     return (
@@ -26,8 +37,6 @@ export default function Lugar() {
     )
   }
 
-  const lugar = delLugar[0]
-  const punto = coordenadasDe(lugar)
   const busqueda = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lugar.recinto}, ${lugar.direccion ?? lugar.ciudad}`)}`
 
   return (
@@ -35,12 +44,11 @@ export default function Lugar() {
       <Encabezado titulo={lugar.recinto} atras />
 
       <section className="lugar-detalle">
-        {punto && <iframe className="mapa mapa--marco lugar-detalle__mapa" title={`Mapa de ${lugar.recinto}`} src={mapaEmbebido(punto)} loading="lazy" />}
+        {enMapa.length > 0 && <MapaLugares lugares={enMapa} chico />}
         <div className="lugar-detalle__texto">
-          <p className="detalle__recinto">{lugar.recinto}</p>
-          {lugar.direccion && <p className="detalle__direccion">{lugar.direccion}</p>}
-          {!lugar.direccion && lugar.ciudad && <p className="detalle__direccion">{lugar.ciudad}</p>}
-          <a href={punto ? comoLlegar(punto) : busqueda} target="_blank" rel="noreferrer" className="enlace">
+          {lugar.direccion && lugar.direccion !== lugar.recinto && <p className="detalle__direccion">{lugar.direccion}</p>}
+          {lugar.ciudad && <p className="detalle__direccion">{lugar.ciudad}</p>}
+          <a href={punto ? comoLlegar(punto) : busqueda} target="_blank" rel="noreferrer" className="boton boton--contorno" style={{ marginTop: 8 }}>
             {punto ? 'Cómo llegar' : 'Abrir en Google Maps'}
           </a>
         </div>

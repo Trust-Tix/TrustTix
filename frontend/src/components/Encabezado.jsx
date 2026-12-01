@@ -1,31 +1,22 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useApp } from '../context/AppContext'
-import Logo from './Logo'
-import BotonBilletera from './BotonBilletera'
+import { useNavigate } from 'react-router-dom'
 import { IconoAtras } from './Iconos'
-import { ES_MAINNET } from '../stellar/config'
 
-// Encabezado de cada pantalla: logo (o flecha de regreso), título y billetera.
-// Sin sesión, en lugar de la billetera aparece la invitación a entrar.
-// `portada` lo oculta en la tienda de escritorio, donde la barra superior ya da el contexto.
-export default function Encabezado({ titulo, atras = false, billetera = true, portada = false }) {
+// Título de cada pantalla, con flecha de regreso en las de detalle. La marca,
+// la red y la billetera viven en la barra superior (Navegacion).
+// `portada`: la pantalla empieza con un banner y el título solo se anuncia a
+// lectores de pantalla. `billetera` se conserva por compatibilidad y ya no se usa.
+// eslint-disable-next-line no-unused-vars
+export default function Encabezado({ titulo, atras = false, billetera, portada = false }) {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const { usuario } = useApp()
+  if (portada) return <h1 className="sr-only">{titulo}</h1>
   return (
-    <header className={`encabezado ${portada ? 'encabezado--portada' : ''}`}>
-      {atras ? (
+    <header className="encabezado">
+      {atras && (
         <button type="button" className="encabezado__atras" onClick={() => navigate(-1)} aria-label="Regresar">
-          <IconoAtras width={24} height={24} />
+          <IconoAtras width={22} height={22} />
         </button>
-      ) : (
-        <Logo size={44} className="encabezado__logo" />
       )}
       <h1 className="encabezado__titulo">{titulo}</h1>
-      {/* En el celular no se ve la barra con la marca: aquí se avisa que es dinero real. */}
-      {ES_MAINNET && <strong className="insignia-red insignia-red--real encabezado__red">Mainnet</strong>}
-      {billetera &&
-        (usuario || ES_MAINNET ? <BotonBilletera /> : <Link to="/login" state={{ desde: pathname }} className="billetera">Entrar</Link>)}
     </header>
   )
 }

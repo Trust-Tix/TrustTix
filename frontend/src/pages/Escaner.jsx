@@ -137,7 +137,7 @@ export default function Escaner() {
   return (
     <>
       <Encabezado titulo="Escáner" atras billetera={false} />
-      <p className="introduccion"><strong>{evento.titulo}</strong> · {evento.recinto}</p>
+      <p className="introduccion"><strong>{evento.titulo}</strong>, {evento.recinto}</p>
 
       {!billetera && (
         <div className="vacio vacio--caja">

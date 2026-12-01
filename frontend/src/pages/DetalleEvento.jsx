@@ -13,7 +13,8 @@ import { ES_MAINNET, enlaceCuenta } from '../stellar/config'
 import { patrocinioActivo } from '../stellar/contrato'
 import useUbicacion from '../hooks/useUbicacion'
 import useCoordenadas from '../hooks/useCoordenadas'
-import { comoLlegar, distanciaKm, mapaEmbebido, textoDistancia } from '../utils/mapas'
+import { comoLlegar, distanciaKm, textoDistancia } from '../utils/mapas'
+import MapaLugares from '../components/Mapa'
 import { claveLugar } from '../utils/lugares'
 
 const xlmTexto = (n) => `${n.toLocaleString('es-MX', { maximumFractionDigits: 2 })} XLM`
@@ -35,6 +36,11 @@ export default function DetalleEvento() {
   const evento = eventos.find((ev) => ev.id === Number(id))
   const soloEste = useMemo(() => (evento ? [evento] : []), [evento])
   const coordenadasDe = useCoordenadas(soloEste)
+  const punto = evento ? coordenadasDe(evento) : null
+  const enMapa = useMemo(
+    () => (evento && punto ? [{ id: `evento-${evento.id}`, nombre: evento.recinto, ciudad: evento.ciudad, lat: punto.lat, lng: punto.lng, eventos: 1 }] : []),
+    [evento, punto],
+  )
   if (!evento && cargando) {
     return (
       <>
@@ -56,7 +62,6 @@ export default function DetalleEvento() {
   const agotado = evento.vendidos >= evento.capacidad
   const { dia, mes } = diaMes(evento.fecha)
   const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${evento.recinto}, ${evento.direccion}`)}`
-  const punto = coordenadasDe(evento)
   const km = ubicacion && punto ? distanciaKm(ubicacion, punto) : null
 
   const precioXLM = Number(evento.precio) / 1e7
@@ -126,19 +131,12 @@ export default function DetalleEvento() {
           <section className="detalle__bloque detalle__ubicacion">
             <h3 className="detalle__subtitulo">Ubicación</h3>
             <div className={`detalle__lugar ${punto ? 'detalle__lugar--mapa' : ''}`}>
-              {punto ? (
-                <iframe className="mapa mapa--marco" title={`Mapa de ${evento.recinto}`} src={mapaEmbebido(punto)} loading="lazy" />
-              ) : (
-                <a href={mapa} target="_blank" rel="noreferrer" className="mapa" aria-label="Abrir en Google Maps">
-                  <span className="mapa__pin" aria-hidden="true" />
-                  <span className="mapa__etiqueta">{evento.recinto}</span>
-                </a>
-              )}
+              {enMapa.length > 0 && <MapaLugares lugares={enMapa} chico />}
               <div>
                 <p className="detalle__recinto">
                   <Link to={`/lugares/${claveLugar(evento)}`}>{evento.recinto}</Link>
                 </p>
-                <p className="detalle__direccion">{evento.direccion}</p>
+                {evento.direccion && evento.direccion !== evento.recinto && <p className="detalle__direccion">{evento.direccion}</p>}
                 {km != null && <p className="nota">{textoDistancia(km)} de tu ubicación</p>}
                 <a href={punto ? comoLlegar(punto) : mapa} target="_blank" rel="noreferrer" className="enlace">
                   {punto ? 'Cómo llegar' : 'Abrir en Google Maps'}
@@ -153,7 +151,7 @@ export default function DetalleEvento() {
             <span className="etiqueta-categoria">{evento.categoria}</span>
             <h2 className="detalle__titulo">{evento.titulo}</h2>
             <p className="meta meta--grande">
-              <IconoUbicacion width={16} height={16} /> {[evento.recinto, evento.ciudad].filter(Boolean).join(' · ')}
+              <IconoUbicacion width={16} height={16} /> {[evento.recinto, evento.ciudad].filter(Boolean).join(', ')}
             </p>
           </header>
 

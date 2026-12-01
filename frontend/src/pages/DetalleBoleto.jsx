@@ -94,7 +94,7 @@ export default function DetalleBoleto() {
             <div className="boleto__pie">
               <div className="fecha-grande">
                 <strong>{dia}</strong>
-                <span>{mes} · {evento.hora}</span>
+                <span>{mes}, {evento.hora}</span>
               </div>
               <span className={`estado estado--${boleto.estado}`}>
                 {usado ? `Usado ${fechaHora(boleto.usadoEn)}` : reembolsado ? 'Reembolsado' : 'Válido'}
