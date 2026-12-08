@@ -1,9 +1,13 @@
-﻿# Compila, despliega e inicializa el contrato TrustTix v2 en Stellar Testnet,
-# comprueba que responde y guarda su ID en scripts\contrato-id.txt.
+﻿# Compila, despliega e inicializa el contrato TrustTix (contracts\trusttix) en
+# Stellar Testnet, comprueba que responde y guarda su ID en scripts\contrato-id.txt.
+# Sirve para cualquier versión cuyo constructor reciba token, admin y comisiones
+# (v2 y v3).
 #
 # Uso (desde cualquier carpeta):
-#   .\contracts\scripts\desplegar-v2.ps1
-#   .\contracts\scripts\desplegar-v2.ps1 -Fuente trusttix-admin -Admin G...
+#   .\contracts\scripts\desplegar-testnet.ps1
+#   .\contracts\scripts\desplegar-testnet.ps1 -Fuente trusttix-admin -Admin G...
+#
+# Después, para los eventos de ejemplo: .\contracts\scripts\sembrar.ps1
 #
 # -Fuente  Identidad de la CLI de Stellar que firma y paga el despliegue.
 #          Si no existe, se crea y se fondea con Friendbot.
@@ -89,7 +93,7 @@ if (-not $a.Ok -or $a.Texto -notmatch $Admin) { Fallar "El contrato $id no devol
 # 5. Guardar el ID, solo, en una línea.
 [System.IO.File]::WriteAllText($archivoId, "$id`r`n")
 
-Write-Host "`nContrato v2 desplegado: $id" -ForegroundColor Green
+Write-Host "`nContrato TrustTix desplegado: $id" -ForegroundColor Green
 Write-Host "Comisiones: $([regex]::Match($c.Texto, '\{.*\}').Value)"
 Write-Host "Contrato:   https://stellar.expert/explorer/testnet/contract/$id"
 if ($tx) { Write-Host "Despliegue: $tx" }

@@ -10,8 +10,11 @@ export const RED = ES_MAINNET ? Networks.PUBLIC : Networks.TESTNET
 
 const POR_RED = {
   testnet: {
-    // Contrato TrustTix v2: comisiones, reventa con tope, cancelación y reembolso.
-    contrato: 'CDKVPZI5HC25H6ILACGF24PNTTNYMUDQBSAJGMSUKEQEFUYVSAAKKRD4',
+    // Contrato TrustTix v3 (contracts/trusttix, contracts/scripts/contrato-id.txt):
+    // lo del v2 (comisiones, reventa con tope, cancelación y reembolso) más
+    // regalía, entrada de grupos (registrar_entradas) y actualizar. Las
+    // funciones que llama la app tienen la misma firma que en el v2.
+    contrato: 'CCYLLQ6P3XFHIT5QXA2CSE4C4KRGYXFK2ZW4F32N4FNYOU3JCOY2IEVG',
     rpc: 'https://soroban-testnet.stellar.org',
     horizon: 'https://horizon-testnet.stellar.org',
     explorador: 'https://stellar.expert/explorer/testnet',

@@ -41,8 +41,8 @@ En México los boletos falsos, la doble venta y la reventa al triple son comunes
 | Contrato | Red | Qué hace |
 | --- | --- | --- |
 | [`CBEPJEJD…SPXSJ5`](https://stellar.expert/explorer/public/contract/CBEPJEJDV2C7HV3PO7V7Z4P5XIADQCXFES2Q2P6DGDVB3LKS2QSPXSJ5) ([`contracts/trusttix-mainnet`](contracts/trusttix-mainnet)) | Mainnet | Compra con comisión, reventa con tope, transferencias, entradas, cancelación y reembolso, y `actualizar`. |
-| [`CDKVPZI5…KKRD4`](https://stellar.expert/explorer/testnet/contract/CDKVPZI5HC25H6ILACGF24PNTTNYMUDQBSAJGMSUKEQEFUYVSAAKKRD4) | Testnet | El mismo núcleo, el que usa app.trusttix.xyz. |
-| [`CCYLLQ6P…IEVG`](https://stellar.expert/explorer/testnet/contract/CCYLLQ6P3XFHIT5QXA2CSE4C4KRGYXFK2ZW4F32N4FNYOU3JCOY2IEVG) ([`contracts/trusttix`](contracts/trusttix)) | Testnet | La versión completa, donde se prueban las funciones nuevas antes de llevarlas a Mainnet: ofertas, apartados, preventa, cortesías, regalía, devoluciones y más. |
+| [`CCYLLQ6P…IEVG`](https://stellar.expert/explorer/testnet/contract/CCYLLQ6P3XFHIT5QXA2CSE4C4KRGYXFK2ZW4F32N4FNYOU3JCOY2IEVG) ([`contracts/trusttix`](contracts/trusttix)) | Testnet | La versión completa (v3), la que usa app.trusttix.xyz: lo de Mainnet más regalía, entrada de grupos (`registrar_entradas`), ofertas, apartados, preventa, cortesías, devoluciones y más. Aquí se prueban las funciones nuevas antes de llevarlas a Mainnet. |
+| [`CDKVPZI5…KKRD4`](https://stellar.expert/explorer/testnet/contract/CDKVPZI5HC25H6ILACGF24PNTTNYMUDQBSAJGMSUKEQEFUYVSAAKKRD4) | Testnet | La versión 2, que usó la app hasta diciembre de 2026. Sus eventos y boletos siguen consultables en la red. |
 | [`CBPG52EY…XABB`](https://stellar.expert/explorer/testnet/contract/CBPG52EYMUDN53TUPZ4K5RLJU4GGDAZTT6MA7JQQOGU7MYMQJE6PXABB) ([`contracts/boveda`](contracts/boveda)) | Testnet | Bóveda de códigos promocionales, que se canjea en app.trusttix.xyz/canjear. |
 
 La app firma con la billetera de cada persona y habla con los contratos por RPC; las portadas y descripciones de los eventos viven en Supabase. El primer boleto comprado con XLM real desde mainnet.trusttix.xyz: [eacd5791…](https://stellar.expert/explorer/public/tx/eacd5791a3b3226a20c5fc544ba8fa61dcaddde6c450ebe27b50a1dc21337877).
@@ -86,7 +86,7 @@ npm run dev
 
 Antes de la primera vez, copia `frontend/.env.example` como `frontend/.env.local` y pon el ID de cliente de Google en `VITE_GOOGLE_CLIENT_ID` (ver [Inicio de sesión con Google](#inicio-de-sesión-con-google)).
 
-Abre <http://localhost:5173/?portal=app>, mira los eventos, inicia sesión con Google y conecta una billetera para comprar. El front ya apunta al contrato v2 desplegado en Testnet (`CDKVPZI5HC25H6ILACGF24PNTTNYMUDQBSAJGMSUKEQEFUYVSAAKKRD4`), con comisiones, reventa con tope, cancelación y reembolso.
+Abre <http://localhost:5173/?portal=app>, mira los eventos, inicia sesión con Google y conecta una billetera para comprar. El front ya apunta al contrato v3 desplegado en Testnet (`CCYLLQ6P3XFHIT5QXA2CSE4C4KRGYXFK2ZW4F32N4FNYOU3JCOY2IEVG`), con comisiones, reventa con tope y regalía, cancelación y reembolso, y entrada de grupos.
 
 **Portales:** la misma app se publica en cuatro direcciones.
 
@@ -118,11 +118,11 @@ stellar contract build
 **Desplegar una instancia propia en Testnet (opcional, PowerShell):**
 
 ```powershell
-.\contracts\scripts\desplegar-v2.ps1 -Fuente mi-cuenta
+.\contracts\scripts\desplegar-testnet.ps1 -Fuente mi-cuenta
 .\contracts\scripts\sembrar.ps1
 ```
 
-El primero compila, despliega e inicializa el contrato (token XLM, cuenta administradora y comisiones de 3 % y 2 %) y guarda su ID en `contracts/scripts/contrato-id.txt`. El segundo crea los eventos de ejemplo en ese contrato, con compras, una entrada y boletos en reventa, y guarda los enlaces en `contracts/scripts/transacciones.md`. Para usar esa instancia en el front, agrega `VITE_CONTRATO_ID=<id del contrato>` a `frontend/.env.local` y vuelve a correr `npm run dev`.
+El primero compila, despliega e inicializa el contrato (token XLM, cuenta administradora y comisiones de 3 % y 2 %) y guarda su ID en `contracts/scripts/contrato-id.txt`. El segundo crea los eventos de ejemplo en ese contrato, con compras, transferencias, entradas (una de un grupo con `registrar_entradas`), boletos en reventa, una regalía y una compra en reventa, y guarda los enlaces en `contracts/scripts/transacciones.md`. Para usar esa instancia en el front, agrega `VITE_CONTRATO_ID=<id del contrato>` a `frontend/.env.local` y vuelve a correr `npm run dev`.
 
 ## Inicio de sesión con Google
 

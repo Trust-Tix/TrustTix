@@ -18,7 +18,7 @@ import { FeeBumpTransaction, Keypair, Networks, TransactionBuilder, rpc } from '
 // (una fracción de centavo) y nadie puede vaciar la cuenta patrocinadora.
 const ES_MAINNET = process.env.VITE_RED === 'mainnet'
 // Mismo contrato que la app (frontend/src/stellar/config.js).
-const CONTRATO = process.env.VITE_CONTRATO_ID || 'CDKVPZI5HC25H6ILACGF24PNTTNYMUDQBSAJGMSUKEQEFUYVSAAKKRD4'
+const CONTRATO = process.env.VITE_CONTRATO_ID || 'CCYLLQ6P3XFHIT5QXA2CSE4C4KRGYXFK2ZW4F32N4FNYOU3JCOY2IEVG'
 const RPC_URL = process.env.VITE_RPC_URL || 'https://soroban-testnet.stellar.org'
 const RED = Networks.TESTNET
 // 1 XLM: muy por encima de lo que cuesta una llamada normal al contrato.

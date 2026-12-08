@@ -1,12 +1,13 @@
-﻿# Crea los eventos de ejemplo de TrustTix en el contrato v2 de Testnet y genera
+﻿# Crea los eventos de ejemplo de TrustTix en el contrato de Testnet (v3) y genera
 # transacciones reales de cada tipo: crear evento, compra, transferencia,
-# entrada, tope de reventa y boletos publicados en reventa.
+# entrada, tope de reventa, boletos en reventa, regalía del organizador, compra
+# en reventa y entrada de un grupo con una sola firma.
 #
 # Uso (desde cualquier carpeta):
 #   .\contracts\scripts\sembrar.ps1
 #   .\contracts\scripts\sembrar.ps1 -Contrato <ID_DEL_CONTRATO>
 #
-# Sin -Contrato usa el de scripts\contrato-id.txt (el que guarda desplegar-v2.ps1).
+# Sin -Contrato usa el de scripts\contrato-id.txt (el que guarda desplegar-testnet.ps1).
 # Requiere la identidad "trusttix" (organizador) creada con:
 #   stellar keys generate trusttix --network testnet --fund
 #
@@ -33,12 +34,18 @@ if ($Contrato -notmatch '^C[A-Z2-7]{55}$') {
 Write-Host "Contrato: $Contrato"
 
 "# Transacciones de ejemplo en Testnet`n" | Set-Content $Bitacora -Encoding utf8
-"Contrato v2: https://stellar.expert/explorer/testnet/contract/$Contrato`n" | Add-Content $Bitacora -Encoding utf8
+"Contrato: https://stellar.expert/explorer/testnet/contract/$Contrato`n" | Add-Content $Bitacora -Encoding utf8
 
 # La entrada va vacía para que la CLI nunca se quede esperando una respuesta.
+# Si la red no responde (el RPC público a veces corta la conexión), se
+# reintenta hasta 3 veces antes de marcar el paso como fallido.
 function Invocar([string]$cuenta, [string]$descripcion, [string[]]$argumentos) {
-    $salida = @() | & stellar contract invoke --id $Contrato --source-account $cuenta --network $red --send=yes -- @argumentos 2>&1 | ForEach-Object { "$_" } | Out-String
-    $enlace = [regex]::Match($salida, 'https://stellar\.expert/explorer/testnet/tx/[0-9a-f]+').Value
+    for ($intento = 1; $intento -le 3; $intento++) {
+        $salida = @() | & stellar contract invoke --id $Contrato --source-account $cuenta --network $red --send=yes -- @argumentos 2>&1 | ForEach-Object { "$_" } | Out-String
+        $enlace = [regex]::Match($salida, 'https://stellar\.expert/explorer/testnet/tx/[0-9a-f]+').Value
+        if ($enlace) { break }
+        if ($intento -lt 3) { Start-Sleep -Seconds 3 }
+    }
     $resultado = ($salida -split "`n" | Where-Object { $_ -match '^\s*("?[\w\-]+"?|\d+)\s*$' } | Select-Object -Last 1)
     if ($enlace) {
         "- $descripcion`: $enlace" | Add-Content $Bitacora -Encoding utf8
@@ -47,7 +54,7 @@ function Invocar([string]$cuenta, [string]$descripcion, [string[]]$argumentos) {
         Write-Host "ERR $descripcion" -ForegroundColor Red
         Write-Host $salida
     }
-    return ($resultado -replace '"', '').Trim()
+    return "$resultado".Replace('"', '').Trim()
 }
 
 function Cuenta([string]$nombre) {
@@ -112,6 +119,19 @@ Invocar 'ttx-fan1' 'Fan 1 revende su boleto de Bruno Mars en 90 XLM' @(
     'publicar_reventa', '--boleto_id', $boletosBruno[0], '--vendedor', $fans[0], '--precio', "$(90 * $XLM)") | Out-Null
 Invocar 'ttx-fan2' 'Fan 2 revende su boleto de Bruno Mars en 108 XLM' @(
     'publicar_reventa', '--boleto_id', $boletosBruno[1], '--vendedor', $fans[1], '--precio', "$(108 * $XLM)") | Out-Null
+
+# Regalía: el organizador recibe el 5 % de cada reventa de Bruno Mars. Sale del
+# precio de reventa (quien compra paga lo mismo): de los 90 XLM, el vendedor
+# recibe 83.70, TrustTix 1.80 (2 %) y el organizador 4.50 (5 %).
+Invocar $Organizador 'Regalía de 5 % para el organizador en Bruno Mars' @(
+    'fijar_regalia', '--evento_id', $bruno, '--puntos', '500') | Out-Null
+Invocar 'ttx-fan3' 'Fan 3 compra en reventa el boleto de fan 1 (90 XLM, paga regalía)' @(
+    'comprar_reventa', '--boleto_id', $boletosBruno[0], '--comprador', $fans[2]) | Out-Null
+
+# Entrada de un grupo: dos boletos de Bruno Mars entran con una sola firma del
+# personal (registrar_entradas acepta hasta 10).
+Invocar 'ttx-puerta' 'Entrada de un grupo de 2 boletos en Bruno Mars (una sola firma)' @(
+    'registrar_entradas', '--personal', $puerta, '--boletos', "[$($boletosBruno[2]),$($boletosBruno[3])]") | Out-Null
 
 # Algunas compras en los demás eventos.
 Invocar 'ttx-fan2' 'Compra en Caifanes (100 XLM)' @('comprar', '--comprador', $fans[1], '--evento_id', $ids[0]) | Out-Null

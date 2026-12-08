@@ -4,7 +4,7 @@ Este documento explica, sin código, cómo se cobra y se reparte el dinero en Tr
 
 Estas reglas no dependen de la buena voluntad de nadie: las hace cumplir el contrato de TrustTix en la red Stellar. Si una operación rompe una regla, la red la rechaza completa y no se mueve dinero.
 
-**Estado:** son las reglas del contrato versión 2, publicado en Stellar Testnet (red de prueba, sin dinero real): `CDKVPZI5HC25H6ILACGF24PNTTNYMUDQBSAJGMSUKEQEFUYVSAAKKRD4`. La app de trusttix.xyz ya lo usa.
+**Estado:** son las reglas del contrato versión 3, publicado en Stellar Testnet (red de prueba, sin dinero real): `CCYLLQ6P3XFHIT5QXA2CSE4C4KRGYXFK2ZW4F32N4FNYOU3JCOY2IEVG`. La app de app.trusttix.xyz lo usa. En Mainnet corre una versión reducida con dinero real (ver [mainnet.md](mainnet.md)): tiene las comisiones, la reventa con tope, la cancelación y el reembolso de este documento, pero no la regalía, la entrada de grupos ni el reembolso por lote.
 
 ## Resumen
 
@@ -12,6 +12,7 @@ Estas reglas no dependen de la buena voluntad de nadie: las hace cumplir el cont
 | --- | --- |
 | Comisión de TrustTix en cada compra | 3 % del precio |
 | Comisión de TrustTix en cada reventa | 2 % del precio de reventa |
+| Regalía del organizador en cada reventa | La que él fije, de 0 % a 10 % (0 % si no fija ninguna) |
 | Comisión máxima permitida | 10 %, para compra y para reventa |
 | Precio máximo de reventa | 110 % del precio original, salvo que el organizador fije otro entre 100 % y 150 % |
 | Comisión en boletos gratis | Ninguna |
@@ -49,11 +50,17 @@ Aparte está la comisión de la red Stellar por cada operación, que es una frac
 ### Comprar un boleto en reventa
 
 - El comprador paga el precio de reventa publicado.
-- De ese precio, el **98 % va al vendedor** y el **2 % a TrustTix**.
-- **Ejemplo:** un boleto revendido en 110 XLM. El vendedor recibe 107.80 XLM y TrustTix 2.20 XLM.
-- El pago, la comisión y el **cambio de dueño** ocurren en una sola transacción. El vendedor no puede quedarse con el dinero y con el boleto.
+- De ese precio, el **2 % va a TrustTix**, la **regalía** al organizador (si la fijó) y **el resto al vendedor**.
+- **Ejemplo sin regalía:** un boleto revendido en 110 XLM. El vendedor recibe 107.80 XLM y TrustTix 2.20 XLM.
+- El pago, la comisión, la regalía y el **cambio de dueño** ocurren en una sola transacción. El vendedor no puede quedarse con el dinero y con el boleto.
 - Nadie puede comprar su propio boleto.
-- Hoy el organizador **no recibe** una parte de la reventa.
+
+### Regalía para el organizador
+
+- Cada organizador puede fijar qué parte de cada reventa de **su** evento recibe él, de **0 % a 10 %**. Si no fija ninguna, es 0 %.
+- La regalía **sale del precio de reventa**, no se suma: quien compra paga lo mismo.
+- **Ejemplo con 5 % de regalía:** un boleto revendido en 90 XLM. El vendedor recibe 83.70 XLM, TrustTix 1.80 XLM y el organizador 4.50 XLM.
+- No se puede fijar en un evento cancelado, y cada cambio queda registrado públicamente en la red.
 
 ### Cuándo un boleto sale de la reventa
 
@@ -67,6 +74,7 @@ Un boleto deja de estar a la venta, sin que nadie tenga que hacer nada más, cua
 ## 3. Boletos usados y transferencias
 
 - Cada boleto **entra una sola vez**. Solo el organizador o el personal que él autorizó puede registrar la entrada.
+- El personal puede registrar la entrada de **un grupo de hasta 10 boletos con una sola firma**. Si alguno ya entró o es de un evento donde ese personal no está autorizado, no entra ninguno.
 - Un boleto usado **no se puede transferir ni revender**.
 - Transferir un boleto (regalarlo) **no paga comisión**.
 
@@ -77,6 +85,7 @@ Un boleto deja de estar a la venta, sin que nadie tenga que hacer nada más, cua
 - El organizador **devuelve el precio original** de cada boleto a su **dueño actual**: quien lo tenga en ese momento, aunque lo haya recibido de regalo o comprado en reventa.
 - El reembolso lo paga el organizador de su cuenta, por el **100 % del precio**. La comisión de TrustTix de la venta original no se devuelve, así que el organizador cubre esa diferencia.
 - Cada boleto se reembolsa **una sola vez**. Un boleto reembolsado ya no sirve para entrar, transferir ni revender.
+- El organizador puede reembolsar **hasta 10 boletos por transacción**, o cancelar y reembolsar en la misma transacción. Se saltan los boletos ya reembolsados y los que ya entraron.
 - Un boleto que **ya entró** al evento no se reembolsa. Los boletos gratis se marcan como reembolsados sin mover dinero.
 - Cada cancelación y cada reembolso quedan registrados públicamente en la red.
 
@@ -102,6 +111,4 @@ Así, antes de comprar en reventa, el comprador puede comprobar que el boleto ex
 
 En desarrollo, todavía **no** está en el contrato ni en la app. Cuando llegue, este documento se actualizará:
 
-- **Botones de tope y cancelación en el panel del organizador:** hoy las funciones existen en el contrato y se usan desde la CLI de Stellar.
-- **Regalía para el organizador** en cada reventa.
-- **Reembolso de todos los boletos en un paso**, en lugar de uno por uno.
+- **Botones de tope, regalía y cancelación en el panel del organizador:** hoy las funciones existen en el contrato y se usan desde la CLI de Stellar.

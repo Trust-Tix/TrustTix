@@ -21,8 +21,8 @@ Event tickets that can't be counterfeited or scalped. Every ticket belongs to it
 | Contract | Network | What it does |
 | --- | --- | --- |
 | [`CBEPJEJD…SPXSJ5`](https://stellar.expert/explorer/public/contract/CBEPJEJDV2C7HV3PO7V7Z4P5XIADQCXFES2Q2P6DGDVB3LKS2QSPXSJ5) ([`contracts/trusttix-mainnet`](contracts/trusttix-mainnet)) | Mainnet | Purchase with fee, capped resale, transfers, check-in, cancellation and refunds, plus `actualizar` (upgrade). |
-| [`CDKVPZI5…KKRD4`](https://stellar.expert/explorer/testnet/contract/CDKVPZI5HC25H6ILACGF24PNTTNYMUDQBSAJGMSUKEQEFUYVSAAKKRD4) | Testnet | Same core, used by app.trusttix.xyz. |
-| [`CCYLLQ6P…IEVG`](https://stellar.expert/explorer/testnet/contract/CCYLLQ6P3XFHIT5QXA2CSE4C4KRGYXFK2ZW4F32N4FNYOU3JCOY2IEVG) ([`contracts/trusttix`](contracts/trusttix)) | Testnet | Full version where new functions are tested before Mainnet: offers, layaways, presales, comps, royalties, returns and more. |
+| [`CCYLLQ6P…IEVG`](https://stellar.expert/explorer/testnet/contract/CCYLLQ6P3XFHIT5QXA2CSE4C4KRGYXFK2ZW4F32N4FNYOU3JCOY2IEVG) ([`contracts/trusttix`](contracts/trusttix)) | Testnet | Full version (v3), used by app.trusttix.xyz: the Mainnet core plus royalties, group check-in (`registrar_entradas`), offers, layaways, presales, comps, returns and more. New functions are tested here before Mainnet. |
+| [`CDKVPZI5…KKRD4`](https://stellar.expert/explorer/testnet/contract/CDKVPZI5HC25H6ILACGF24PNTTNYMUDQBSAJGMSUKEQEFUYVSAAKKRD4) | Testnet | Version 2, used by the app until December 2026. Its events and tickets can still be queried on chain. |
 | [`CBPG52EY…XABB`](https://stellar.expert/explorer/testnet/contract/CBPG52EYMUDN53TUPZ4K5RLJU4GGDAZTT6MA7JQQOGU7MYMQJE6PXABB) ([`contracts/boveda`](contracts/boveda)) | Testnet | Promo-code vault, redeemed at app.trusttix.xyz/canjear. |
 
 First ticket bought with real XLM from mainnet.trusttix.xyz: [eacd5791…](https://stellar.expert/explorer/public/tx/eacd5791a3b3226a20c5fc544ba8fa61dcaddde6c450ebe27b50a1dc21337877).
@@ -79,7 +79,7 @@ npm run dev
 
 Before the first run, copy `frontend/.env.example` to `frontend/.env.local` and set your Google client ID in `VITE_GOOGLE_CLIENT_ID` (see [Google sign-in](#google-sign-in)).
 
-Open <http://localhost:5173/?portal=app>, browse events, sign in with Google and buy. The frontend already points to the v2 contract on Testnet.
+Open <http://localhost:5173/?portal=app>, browse events, sign in with Google and buy. The frontend already points to the v3 contract on Testnet (`CCYLLQ6P3XFHIT5QXA2CSE4C4KRGYXFK2ZW4F32N4FNYOU3JCOY2IEVG`).
 
 **Portals:** the same app is published at four addresses.
 
@@ -111,11 +111,11 @@ stellar contract build
 **Deploy your own instance on Testnet (optional, PowerShell):**
 
 ```powershell
-.\contracts\scripts\desplegar-v2.ps1 -Fuente my-account
+.\contracts\scripts\desplegar-testnet.ps1 -Fuente my-account
 .\contracts\scripts\sembrar.ps1
 ```
 
-The first script builds, deploys and initializes the contract (XLM token, admin account and 3 % / 2 % fees) and saves its ID in `contracts/scripts/contrato-id.txt`. The second creates the sample events on that contract, with purchases, a check-in and tickets for resale, and logs the transaction links in `contracts/scripts/transacciones.md`. To use that instance in the frontend, add `VITE_CONTRATO_ID=<contract id>` to `frontend/.env.local` and run `npm run dev` again.
+The first script builds, deploys and initializes the contract (XLM token, admin account and 3 % / 2 % fees) and saves its ID in `contracts/scripts/contrato-id.txt`. The second creates the sample events on that contract, with purchases, transfers, check-ins (one of them a group check-in with `registrar_entradas`), tickets for resale, a royalty and a resale purchase, and logs the transaction links in `contracts/scripts/transacciones.md`. To use that instance in the frontend, add `VITE_CONTRATO_ID=<contract id>` to `frontend/.env.local` and run `npm run dev` again.
 
 ## Google sign-in
 
